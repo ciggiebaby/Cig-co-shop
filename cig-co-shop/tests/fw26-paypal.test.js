@@ -20,7 +20,7 @@ const stockStore = () => ({ getStock: async () => [{ product_id: "0005", color: 
 function payPalHandler({ environment = {}, now = AFTER_DROP } = {}) {
   const sent = [];
   const handler = createPayPalOrder({
-    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", ...environment },
+    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", PAYPAL_ENABLED: "true", ...environment },
     paypalFactory: () => ({ createOrder: async (o) => { sent.push(o); return { links: [{ rel: "approve", href: "https://paypal.test/a" }] }; } }),
     promoResolver: async ({ promoCode }) => (promoCode === "T20" ? { code: "T20", discountBasisPoints: 2000 } : null),
     stockStoreFactory: stockStore,

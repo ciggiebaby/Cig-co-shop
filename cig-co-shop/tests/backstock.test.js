@@ -80,14 +80,15 @@ test("cart pricing uses the new mask prices and caps quantity at the counts", ()
   assert.throws(() => priceCartForStripe([{ productId: "0008", color: "Red", size: "Skully", quantity: 1 }]));
 });
 
-test("masks and FW26 items both take PayPal (CIG 10/22); the hero says card or PayPal", () => {
+test("masks and FW26 items can still be priced for PayPal; the hero offers card", () => {
   assert.doesNotThrow(() => assertPodAllowedWithoutCard([{ productId: "0005" }, { productId: "0008" }]));
   assert.doesNotThrow(() => assertPodAllowedWithoutCard([{ productId: "FW26-BAG" }, { productId: "FW26-TOTE" }]));
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(html, /data-crypto-off>Pay with card or PayPal\.<\/p>/);
+  assert.match(html, /data-paypal-off>Pay with card\.<\/p>/);
+  assert.match(html, /data-paypal-only hidden>Pay with card or PayPal\.<\/p>/);
   for (const file of ["index.html", "faq.html", "shipping-returns.html", "docs/policies/faq.md", "docs/policies/shipping-returns.md"]) {
     const text = fs.readFileSync(path.join(root, file), "utf8");
     assert.doesNotMatch(text, /Card only|card-only|Masks also take PayPal|only be paid by card/i, file);
   }
-  assert.match(fs.readFileSync(path.join(root, "faq.html"), "utf8"), /<p>Card or PayPal at checkout, for everything in the store\.<\/p>/);
+  assert.match(fs.readFileSync(path.join(root, "faq.html"), "utf8"), /<p>Card at checkout, for everything in the store\.<\/p>/);
 });

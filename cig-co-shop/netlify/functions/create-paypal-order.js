@@ -2,7 +2,10 @@
 // Prices come from products.js on the server (browser prices are ignored).
 // After approval PayPal returns the buyer to paypal-capture, which captures the
 // payment; paypal-webhook is the signed backup if the buyer never comes back.
-// Requires env vars: PAYPAL_CLIENT_ID, PAYPAL_SECRET
+// Requires env vars: PAYPAL_CLIENT_ID, PAYPAL_SECRET, and PAYPAL_ENABLED=true.
+// Without PAYPAL_ENABLED=true this refuses new orders (the account can be
+// shut down while the keys are still set). paypal-capture and paypal-webhook
+// do not check the flag.
 // (from https://developer.paypal.com/dashboard/applications — use Live keys once you're ready to go live, Sandbox keys to test)
 // Optional: PAYPAL_API_BASE — defaults to live API. Set to https://api-m.sandbox.paypal.com while testing.
 const {
@@ -18,6 +21,7 @@ const { resolvePromo } = require("../lib/promo-codes.js");
 const { requireKoreaCustomsCode, resolveCheckoutShipping } = require("../lib/checkout-shipping.js");
 const { assertPodAllowedWithoutCard } = require("../lib/pod-payment.js");
 const { LiveStockUnavailableError, assertLiveStock, createStockStore } = require("../lib/live-stock.js");
+const { PAYPAL_DISABLED_MESSAGE, paypalCheckoutEnabled } = require("../lib/paypal-switch.js");
 
 function createHandler({
   paypalFactory = createPayPalClient,
@@ -30,6 +34,15 @@ function createHandler({
   return async (event) => {
     if (event.httpMethod !== "POST") {
       return { statusCode: 405, body: "Method Not Allowed" };
+    }
+    // New orders only. Capture and the webhook stay up for orders already
+    // approved, even while this is off (PAYPAL_ENABLED in paypal-switch.js).
+    if (!paypalCheckoutEnabled(environment)) {
+      return {
+        statusCode: 503,
+        headers: { "Cache-Control": "no-store" },
+        body: JSON.stringify({ error: PAYPAL_DISABLED_MESSAGE }),
+      };
     }
     try {
       const body = JSON.parse(event.body || "{}");

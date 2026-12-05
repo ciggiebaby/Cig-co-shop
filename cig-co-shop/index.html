@@ -103,8 +103,10 @@
       <p class="drop-signup-message" role="status" aria-live="polite"></p>
     </form>
 
-    <p class="hero-tagline" data-crypto-off>Pay with card or PayPal.</p>
-    <p class="hero-tagline" data-crypto-only hidden>Pay with card, PayPal, or crypto — 20% off always on crypto.</p>
+    <p class="hero-tagline" data-crypto-off data-paypal-off>Pay with card.</p>
+    <p class="hero-tagline" data-crypto-off data-paypal-only hidden>Pay with card or PayPal.</p>
+    <p class="hero-tagline" data-crypto-only hidden data-paypal-off>Pay with card or crypto — 20% off always on crypto.</p>
+    <p class="hero-tagline" data-crypto-only hidden data-paypal-only>Pay with card, PayPal, or crypto — 20% off always on crypto.</p>
   </div>
 </section>
 
@@ -221,7 +223,8 @@
 
       <div class="checkout-fields">
         <input type="email" id="checkout-email" placeholder="Email" autocomplete="email" inputmode="email" required />
-        <p class="checkout-note">Card and PayPal collect your shipping address on the next page.</p>
+        <p class="checkout-note" data-paypal-off>Card checkout collects your shipping address on the next page.</p>
+        <p class="checkout-note" data-paypal-only hidden>Card and PayPal collect your shipping address on the next page.</p>
         <p id="checkout-mask-shipping-note" class="checkout-note" hidden>Masks ship free in the US (about 5&ndash;14 business days). Abroad, mask orders pay one USPS rate per order, priced by package weight and shown at checkout.</p>
         <button type="button" id="checkout-intl-toggle" class="checkout-intl-toggle" data-crypto-off>Shipping outside the US?</button>
         <div id="checkout-intl" hidden>
@@ -263,7 +266,7 @@
       <p class="checkout-agree">By ordering you agree to our <a href="shipping-returns.html" target="_blank" rel="noopener">Shipping &amp; Returns policy</a>. Questions? Read the <a href="faq.html" target="_blank" rel="noopener">FAQ</a>.</p>
       <div class="payment-options">
         <button class="btn btn-outline pay-btn" data-method="stripe">Pay with Card</button>
-        <button class="btn btn-outline pay-btn" data-method="paypal">Pay with PayPal</button>
+        <button class="btn btn-outline pay-btn" data-method="paypal" data-paypal-only hidden>Pay with PayPal</button>
         <button class="btn btn-outline pay-btn pay-crypto" data-method="crypto" data-crypto-only hidden>Pay with Crypto (20% off)</button>
       </div>
       <p id="checkout-error" class="checkout-error"></p>

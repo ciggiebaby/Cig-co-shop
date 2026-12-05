@@ -216,7 +216,7 @@ test("PayPal checkout still starts when attribution is missing or malformed", as
         },
       }),
       stockStoreFactory: () => ({ getStock: async () => [] }),
-      environment: { SITE_URL: "https://cigcompany.com", PAYPAL_CLIENT_ID: "id", PAYPAL_SECRET: "secret" },
+      environment: { SITE_URL: "https://cigcompany.com", PAYPAL_CLIENT_ID: "id", PAYPAL_SECRET: "secret", PAYPAL_ENABLED: "true" },
       logger: quiet,
     });
     const response = await handler({

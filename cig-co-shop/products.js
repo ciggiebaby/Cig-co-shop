@@ -1238,6 +1238,11 @@ const POD_CARD_ONLY = false;
 // it up later under a new LLC. One switch for the site and the server.
 const CRYPTO_ENABLED = false;
 
+// PayPal new checkouts are not switched here. They follow the host env var
+// PAYPAL_ENABLED (only the exact value true turns them on; unset = off).
+// The page asks /.netlify/functions/paypal-status. Do not declare
+// PAYPAL_ENABLED in this file: the browser would trust that and ignore the env var.
+
 
 // ---------- Timed sales ----------
 // salePrice applies when it's a number and `now` is inside the product's

@@ -256,9 +256,9 @@ test("Coinbase refuses POD items (crypto is off, and has no Printful path anyway
   });
   // Coinbase is switched off (CRYPTO_ENABLED=false), so it refuses everything with 503.
   assert.equal(response.statusCode, 503);
-  assert.match(JSON.parse(response.body).error, /card or PayPal/);
+  assert.match(JSON.parse(response.body).error, /pay by card/i);
   const { assertPodAllowedForCrypto } = require("../netlify/lib/pod-payment.js");
-  assert.throws(() => assertPodAllowedForCrypto([{ productId: POD_PRODUCT.id }]), /card or PayPal/);
+  assert.throws(() => assertPodAllowedForCrypto([{ productId: POD_PRODUCT.id }]), /paid by card/);
   assert.doesNotThrow(() => assertPodAllowedForCrypto([{ productId: "0005" }]));
 });
 
@@ -267,7 +267,7 @@ test("POD_CARD_ONLY in products.js is the one switch for the card-only rule", as
   assert.equal(catalog.POD_CARD_ONLY, false); // CIG 10/22: PayPal on for FW26
   const handler = paypal.createHandler({
     paypalFactory: () => ({ createOrder: async () => ({ links: [{ rel: "approve", href: "https://paypal.test/a" }] }) }),
-    environment: { SITE_URL: "https://shop.test" },
+    environment: { SITE_URL: "https://shop.test", PAYPAL_ENABLED: "true" },
     logger: { error() {} },
   });
   const request = {

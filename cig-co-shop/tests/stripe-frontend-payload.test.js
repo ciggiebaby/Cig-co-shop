@@ -23,6 +23,10 @@ function loadFrontend({
   shipCountry = "US",
   // The crypto flow is tested switched on; the live value is checked separately.
   cryptoEnabled = true,
+  // PayPal order-creation tests opt in. The live button stays hidden until
+  // paypal-status says enabled. skipPaypalFlag lets a test cover that fetch.
+  paypalEnabled = true,
+  skipPaypalFlag = false,
 } = {}) {
   const countrySelect = {
     value: shipCountry,
@@ -126,11 +130,12 @@ function loadFrontend({
   if (fingerprintApi) {
     windowObject.CIGCheckoutFingerprint = fingerprintApi;
   }
-  const context = vm.createContext({
+  const sandbox = {
     PRODUCTS,
     PROMO_CODES: promoCodes,
     promoUnitCents: require("../promo.js").promoUnitCents,
     CRYPTO_ENABLED: cryptoEnabled,
+    PAYPAL_ENABLED: paypalEnabled,
     SHIP_TO_COUNTRIES: shippingRates.SHIP_TO_COUNTRIES,
     quoteShipping: shippingRates.quoteShipping,
     MASK_SHIPPING_NOTE: shippingRates.MASK_SHIPPING_NOTE,
@@ -171,7 +176,9 @@ function loadFrontend({
     },
     module: { exports: {} },
     window: windowObject,
-  });
+  };
+  if (skipPaypalFlag) delete sandbox.PAYPAL_ENABLED;
+  const context = vm.createContext(sandbox);
 
   for (const filename of ["cart.js", "app.js"]) {
     const source = fs.readFileSync(path.join(__dirname, "..", filename), "utf8");
@@ -1181,7 +1188,8 @@ test("with crypto off, the crypto button and 20%-off copy are hidden and the but
   assert.ok(frontend.cryptoToggles["[data-crypto-off]"].every((el) => el.hidden === false));
   await crypto.click();
   assert.deepEqual(requests, []);
-  assert.match(frontend.errorElement.textContent, /pay by card or PayPal/);
+  assert.match(frontend.errorElement.textContent, /pay by card/i);
+  assert.doesNotMatch(frontend.errorElement.textContent, /PayPal/);
 
   frontend.context.applyPromoCode("cig10");
   assert.doesNotMatch(frontend.promoMessageElement.textContent, /[Cc]rypto/);
@@ -1197,6 +1205,49 @@ test("with crypto on, the button and crypto copy show and the promo note mention
   assert.match(frontend.promoMessageElement.textContent, /Crypto checkout gets its 20% off instead/);
 });
 
+test("with PayPal off, the PayPal button is hidden and never calls the server", async () => {
+  const requests = [];
+  const frontend = loadFrontend({
+    paypalEnabled: false,
+    fetchImpl: async (url) => { requests.push(url); return { ok: true, async json() { return { url: "x" }; } }; },
+    paymentMethods: ["stripe", "paypal"],
+    storedCart: [{ productId: "TEST-PILLOW", name: "Test Pillow Case", price: 10, image: "", color: "Red", size: null, style: null, qty: 1 }],
+  });
+  const [card, paypal] = frontend.paymentButtons;
+  assert.equal(paypal.hidden, true);
+  assert.equal(paypal.disabled, true);
+  assert.notEqual(card.hidden, true);
+  await paypal.click();
+  assert.deepEqual(requests, []);
+  assert.match(frontend.errorElement.textContent, /PayPal checkout isn't available right now/);
+  assert.match(frontend.errorElement.textContent, /pay by card/i);
+});
+
+test("paypal-status turns the button on only when the host says enabled", async () => {
+  const urls = [];
+  const on = loadFrontend({
+    skipPaypalFlag: true,
+    fetchImpl: async (url) => {
+      urls.push(String(url));
+      return { ok: true, async json() { return { enabled: true }; } };
+    },
+    paymentMethods: ["paypal"],
+  });
+  assert.equal(on.paymentButtons[0].hidden, true);
+  assert.equal(await on.context.paypalSwitchReady, true);
+  assert.equal(on.paymentButtons[0].hidden, false);
+  assert.equal(on.paymentButtons[0].disabled, false);
+  assert.deepEqual(urls, ["/.netlify/functions/paypal-status"]);
+
+  const off = loadFrontend({
+    skipPaypalFlag: true,
+    fetchImpl: async () => { throw new Error("status down"); },
+    paymentMethods: ["paypal"],
+  });
+  assert.equal(await off.context.paypalSwitchReady, false);
+  assert.equal(off.paymentButtons[0].hidden, true);
+});
+
 test("every crypto button and 20%-off line starts hidden in the HTML (no flash while off)", () => {
   for (const page of ["index.html", "gallery.html", "arcade.html"]) {
     const html = fs.readFileSync(path.join(__dirname, "..", page), "utf8");
@@ -1209,6 +1260,23 @@ test("every crypto button and 20%-off line starts hidden in the HTML (no flash w
       .replace(/<(\w+)[^>]*data-crypto-only hidden[^>]*>[\s\S]*?<\/\1>/g, "");
     assert.doesNotMatch(visible.replace(/<[^>]+>/g, " "), /crypto|20% off/i, page);
   }
+});
+
+test("PayPal is not a visible payment option until PAYPAL_ENABLED is on", () => {
+  const pages = ["index.html", "gallery.html", "arcade.html", "faq.html", "shipping-returns.html", "privacy.html"];
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(__dirname, "..", page), "utf8");
+    const buttons = html.match(/<button[^>]*data-method="paypal"[^>]*>/g) || [];
+    assert.equal(buttons.length, 1, page);
+    assert.match(buttons[0], /data-paypal-only/, page);
+    assert.match(buttons[0], /\bhidden\b/, page);
+    const visible = html
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<(\w+)[^>]*data-paypal-only hidden[^>]*>[\s\S]*?<\/\1>/g, "");
+    assert.doesNotMatch(visible, /Pay with PayPal|Card or PayPal|card or PayPal|Pay with card or PayPal/, page);
+  }
+  const hero = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(hero, /data-crypto-off data-paypal-off>Pay with card\.<\/p>/);
 });
 
 // ---------- FW26/27 collection: one product per item type, priced per option ----------

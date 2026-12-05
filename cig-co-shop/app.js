@@ -674,20 +674,59 @@ let promoState = savedPromo && !looksLikeArcadeCode(savedPromo) ? savedPromo : n
 const cryptoEnabled = typeof CRYPTO_ENABLED !== "undefined" && CRYPTO_ENABLED === true;
 const CRYPTO_NOTE = cryptoEnabled ? " (Crypto checkout gets its 20% off instead.)" : "";
 
-// Shows crypto-only bits ([data-crypto-only]) when crypto is on, and their
-// stand-ins ([data-crypto-off]) when it's off. Everything starts hidden in the
-// HTML, so crypto never flashes on screen while it's switched off.
-function applyCryptoSwitch() {
+// New PayPal checkouts follow PAYPAL_ENABLED on the host (paypal-status).
+// A page (or a test) can set PAYPAL_ENABLED before this file. When it is
+// unset, the button stays hidden until paypal-status says enabled === true.
+// A failed status request stays off, so a shut-down account never shows the button.
+let paypalEnabled = typeof PAYPAL_ENABLED !== "undefined" && PAYPAL_ENABLED === true;
+
+// One element can carry a crypto flag and a PayPal flag. It shows only when
+// every flag it has matches. Copy starts hidden in the HTML.
+function applyPaymentSwitches() {
   if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
-  Array.from(document.querySelectorAll("[data-crypto-only]")).forEach((el) => { el.hidden = !cryptoEnabled; });
-  Array.from(document.querySelectorAll("[data-crypto-off]")).forEach((el) => { el.hidden = cryptoEnabled; });
+  const selectors = ["[data-crypto-only]", "[data-crypto-off]", "[data-paypal-only]", "[data-paypal-off]"];
+  const nodes = new Map();
+  selectors.forEach((selector) => {
+    Array.from(document.querySelectorAll(selector)).forEach((el) => {
+      if (!nodes.has(el)) nodes.set(el, new Set());
+      nodes.get(el).add(selector);
+    });
+  });
+  nodes.forEach((flags, el) => {
+    let hidden = false;
+    if (flags.has("[data-crypto-only]") && !cryptoEnabled) hidden = true;
+    if (flags.has("[data-crypto-off]") && cryptoEnabled) hidden = true;
+    if (flags.has("[data-paypal-only]") && !paypalEnabled) hidden = true;
+    if (flags.has("[data-paypal-off]") && paypalEnabled) hidden = true;
+    el.hidden = hidden;
+  });
   // Crypto has no hosted address page, so the ship-to country stays visible.
   if (cryptoEnabled) {
     const intl = document.getElementById("checkout-intl");
     if (intl) intl.hidden = false;
   }
 }
+function applyCryptoSwitch() {
+  applyPaymentSwitches();
+}
+
+// Asks the host whether new PayPal orders are on. No-op when PAYPAL_ENABLED
+// was already set (tests, or a future inline override).
+function loadPayPalSwitch() {
+  if (typeof PAYPAL_ENABLED !== "undefined") return Promise.resolve(paypalEnabled);
+  if (typeof fetch !== "function") return Promise.resolve(false);
+  return fetch("/.netlify/functions/paypal-status", { headers: { Accept: "application/json" } })
+    .then((res) => (res && res.ok && typeof res.json === "function" ? res.json() : null))
+    .then((data) => {
+      paypalEnabled = !!(data && data.enabled === true);
+      applyPaymentSwitches();
+      syncPayButtons();
+      return paypalEnabled;
+    })
+    .catch(() => false);
+}
 applyCryptoSwitch();
+var paypalSwitchReady = loadPayPalSwitch();
 
 async function applyPromoCode(rawCode, { quiet = false } = {}) {
   const messageEl = quiet ? null : document.getElementById("promo-message");
@@ -1173,13 +1212,23 @@ function handleCheckoutResult({
 // The three payment functions below call your deployed serverless functions
 // (see netlify/functions/). Each returns a hosted checkout URL to redirect to.
 const paymentButtons = Array.from(document.querySelectorAll(".pay-btn"));
-paymentButtons.forEach((btn) => {
-  if (btn.dataset && btn.dataset.method === "crypto") {
-    btn.hidden = !cryptoEnabled;
-    if (!cryptoEnabled) btn.disabled = true;
-  }
-});
 let checkoutSubmissionPending = false;
+
+function syncPayButtons() {
+  paymentButtons.forEach((btn) => {
+    if (!btn.dataset) return;
+    if (btn.dataset.method === "crypto") {
+      btn.hidden = !cryptoEnabled;
+      if (!cryptoEnabled) btn.disabled = true;
+    }
+    if (btn.dataset.method === "paypal") {
+      btn.hidden = !paypalEnabled;
+      if (!paypalEnabled) btn.disabled = true;
+      else if (!checkoutSubmissionPending) btn.disabled = false;
+    }
+  });
+}
+syncPayButtons();
 
 paymentButtons.forEach((btn) => {
   btn.addEventListener("click", async () => {
@@ -1188,7 +1237,11 @@ paymentButtons.forEach((btn) => {
 
     const errorEl = document.getElementById("checkout-error");
     if (method === "crypto" && !cryptoEnabled) {
-      errorEl.textContent = "Crypto checkout isn't available right now. Please pay by card or PayPal.";
+      errorEl.textContent = "Crypto checkout isn't available right now. Please pay by card.";
+      return;
+    }
+    if (method === "paypal" && !paypalEnabled) {
+      errorEl.textContent = "PayPal checkout isn't available right now. Please pay by card.";
       return;
     }
     const fields = getCheckoutFields();
@@ -1223,7 +1276,7 @@ paymentButtons.forEach((btn) => {
       return;
     }
     if (cartHasPod && method === "crypto") {
-      errorEl.textContent = "Made-to-order items can be paid by card or PayPal.";
+      errorEl.textContent = "Made-to-order items can be paid by card.";
       return;
     }
 

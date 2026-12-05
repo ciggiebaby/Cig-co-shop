@@ -20,7 +20,7 @@ We collect only what we need to take an order, fulfill it, support you, keep rec
 ### Cig & Co. orders (website and marketplaces)
 
 - **Order and shipping information**, such as your name, email address, shipping address, phone number if you give us one, and what you ordered.
-- **Payment information.** Payments on cigcompany.com are processed by Stripe and PayPal. We do not store full card numbers.
+- **Payment information.** Payments on cigcompany.com are processed by Stripe. We do not store full card numbers. Orders placed while PayPal checkout was offered were processed by PayPal.
 - **Messages you send us**, such as support or wholesale inquiries.
 - **Optional mailing-list and drop signups**, if you choose to join. That includes the Arcade email gate (your email identifies your plays, and prize codes are sent to that address), the optional promotional checkbox on the Arcade and at checkout, back-in-stock "notify me" requests, and other list signups on the site.
 - If you buy on **Etsy** or **TikTok Shop**, those marketplaces also collect information under their own privacy policies.
@@ -39,17 +39,17 @@ We do not collect payment card numbers through our intake form or by email.
 
 ## 3. Website analytics, cookies, and similar technologies
 
-We use the Google tag (gtag.js) on cigcompany.com to measure Cig & Co. Google Ads. The tag loads on each page. Adding an item to the bag sends an add-to-bag conversion. The page you see after checkout does not send a purchase conversion, because payment confirmation is still pending there. A purchase conversion is sent only after a payment is confirmed. When it is sent, it includes the order value, US dollars, and a transaction id. A visit from a Google ad can include a click id (gclid, gbraid, or wbraid). We keep that click id with the visit when our database has a column for it, and we pass it to Stripe or PayPal with the order when it fits, so the sale can be matched to the ad. Google may set a cookie to measure those ads. We do not use a Meta (Facebook) Pixel, TikTok Pixel, Google Analytics, Vercel Analytics, or Speed Insights.
+We use the Google tag (gtag.js) on cigcompany.com to measure Cig & Co. Google Ads. The tag loads on each page. Adding an item to the bag sends an add-to-bag conversion. The page you see after checkout does not send a purchase conversion, because payment confirmation is still pending there. A purchase conversion is sent only after a payment is confirmed. When it is sent, it includes the order value, US dollars, and a transaction id. A visit from a Google ad can include a click id (gclid, gbraid, or wbraid). We keep that click id with the visit when our database has a column for it, and we pass it to Stripe with the order when it fits, so the sale can be matched to the ad. Google may set a cookie to measure those ads. We do not use a Meta (Facebook) Pixel, TikTok Pixel, Google Analytics, Vercel Analytics, or Speed Insights.
 
 The homepage includes a Pinterest p:domain_verify meta tag. That tag is only for domain verification. It is not a Pinterest tracking pixel, and we do not load Pinterest's pintrk script.
 
 We do use a **first-party visit log** on cigcompany.com to understand how the shop is used (for example, which pages are viewed, which products are added to the bag, and where checkout starts or stops). On each event, our site sends a small record to our own hosting function, which stores it in our database. That record can include the page path, the event type, a product id, the referring site, campaign tags from the URL (src and utm tags), a Google click id when the link had one, whether the device appears to be a phone or a desktop, a random per-tab session id, and the visitor's country as provided by our host. It does not use cookies. It does not store an IP address, a user-agent string, an email address, or a shipping address.
 
-The per-tab session id and campaign tags are kept in the browser's session storage (not a cookie) so we can count visits in the same tab and keep a landing campaign with later events in that tab. We also keep the first landing src and utm tags in the browser's local storage for about 30 days (not a cookie), and a Google click id from that same landing when the ad link included one, and pass them with an order to Stripe or PayPal. We store the src and utm tags on the order. We store the click id on the Stripe payment, and on a PayPal order when the full id fits. A checkout "fingerprint" is a hash of the cart contents used to keep the payment session consistent; it is not a device identifier and is not used for advertising.
+The per-tab session id and campaign tags are kept in the browser's session storage (not a cookie) so we can count visits in the same tab and keep a landing campaign with later events in that tab. We also keep the first landing src and utm tags in the browser's local storage for about 30 days (not a cookie), and a Google click id from that same landing when the ad link included one, and pass them with an order to Stripe. We store the src and utm tags on the order. We store the click id on the Stripe payment. Orders placed while PayPal checkout was offered stored the click id on the PayPal order when the full id fit. A checkout "fingerprint" is a hash of the cart contents used to keep the payment session consistent; it is not a device identifier and is not used for advertising.
 
 If your browser sends a **Do Not Track (DNT)** or **Global Privacy Control (GPC)** signal, we do not send the first-party visit record and we do not load the Google tag.
 
-The site loads fonts from Google Fonts. Google may receive your IP address when your browser requests those fonts. Stripe and PayPal may also set their own cookies on their hosted checkout pages, which are covered by their privacy policies.
+The site loads fonts from Google Fonts. Google may receive your IP address when your browser requests those fonts. Stripe may also set its own cookies on its hosted checkout pages, which are covered by its privacy policy. PayPal may have set cookies on checkout pages used while PayPal checkout was offered.
 
 ## 4. How we use information
 
@@ -74,7 +74,7 @@ We do not sell your personal information. We do not share personal information s
 
 We share information only as needed to run the business:
 
-- **Payment processors:** Stripe and PayPal, to process payments. Their privacy policies apply to the data they collect on their pages.
+- **Payment processors:** Stripe, to process payments. PayPal processed orders placed while PayPal checkout was offered. Their privacy policies apply to the data they collect on their pages.
 - **Fulfillment:** Printful, to produce and ship Cig & Co. products.
 - **Email and communications:** Zoho Mail, to operate our inboxes (including info@cigcompany.com and ventures@cigcompany.com); Resend, to send transactional and list email (such as order, shipment, and Arcade prize messages); and Kit, to send promotional email to people who have opted in.
 - **Website host and database:** Netlify hosts cigcompany.com and related functions. Supabase stores order, sign-up, and first-party visit records.
