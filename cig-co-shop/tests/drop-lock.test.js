@@ -33,7 +33,7 @@ function paypal(now, environment = {}) {
   let created = 0;
   const handler = createPayPalOrderHandler({
     paypalFactory: () => ({ createOrder: async () => { created += 1; return { links: [{ rel: "approve", href: "https://paypal.test/a" }] }; } }),
-    environment: { SITE_URL: "https://shop.test", ...environment },
+    environment: { SITE_URL: "https://shop.test", PAYPAL_ENABLED: "true", ...environment },
     logger: silent,
     now: () => now,
   });

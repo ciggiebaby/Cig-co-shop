@@ -24,7 +24,7 @@ const { paidPayPalOrder } = require("../netlify/lib/paypal.js");
 
 const silent = { log() {}, error() {} };
 const { CRYPTO_ENV } = require("./crypto-fixture.js");
-const ENV = { SITE_URL: "https://shop.test", ...CRYPTO_ENV };
+const ENV = { SITE_URL: "https://shop.test", PAYPAL_ENABLED: "true", ...CRYPTO_ENV };
 const bag = (quantity = 1) => ({ productId: "T-BAG", quantity });
 const phoneCase = (quantity = 1) => ({ productId: "T-CASE", quantity });
 const sleeve = (quantity = 1) => ({ productId: "T-SLEEVE", quantity });

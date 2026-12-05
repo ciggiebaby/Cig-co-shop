@@ -14,7 +14,7 @@ const { recordPaidOrder } = require("../netlify/lib/order-recording.js");
 
 const silent = { log() {}, error() {} };
 const { CRYPTO_ENV } = require("./crypto-fixture.js");
-const ENV = { SITE_URL: "https://shop.test", ...CRYPTO_ENV };
+const ENV = { SITE_URL: "https://shop.test", PAYPAL_ENABLED: "true", ...CRYPTO_ENV };
 const customer = {
   email: "Buyer@Example.com",
   name: "Ada Lovelace",

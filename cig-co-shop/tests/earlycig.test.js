@@ -149,7 +149,7 @@ async function stripeCheckout(now, promoCode = "EARLYCIG", items = cart) {
 async function paypalCheckout(now, promoCode = "EARLYCIG", items = cart) {
   let sent;
   const handler = createPayPalOrder({
-    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com" },
+    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", PAYPAL_ENABLED: "true" },
     paypalFactory: () => ({ createOrder: async (order) => { sent = order; return { links: [{ rel: "approve", href: "https://paypal.test/a" }] }; } }),
     stockStoreFactory: stock,
     logger: quiet,

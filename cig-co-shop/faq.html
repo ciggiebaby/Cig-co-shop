@@ -53,7 +53,7 @@
 <h3>What's in it?</h3>
 <p>Crossbody bags ($65 solid, $75 Multi), MagSafe cases ($40, matte, iPhone 14 through 18 Pro Max), laptop sleeves ($50 for 13", $55 for 15"), and throw pillows ($45 to $58 depending on size). Colors are Black, Burgundy, Navy, Hunter, Grape, Gold, Burnt Orange, and Espresso, and the bag also comes in Multi.</p>
 <h3>How can I pay?</h3>
-<p>Card or PayPal at checkout, for everything in the store.</p>
+<p>Card at checkout, for everything in the store.</p>
 <h2>Production &amp; shipping</h2>
 <h3>When will my order ship?</h3>
 <p>Each piece goes into production after you order. Production usually takes 2 to 5 business days, and it can take longer during launch week.</p>
@@ -94,7 +94,7 @@
 <h3>I entered the wrong address.</h3>
 <p>If a package comes back to us, we'll email you. Once you confirm the right address, we can reship it, and the customer pays the reshipping cost.</p>
 <h3>How do refunds work?</h3>
-<p>Approved refunds go back to your card or PayPal account, and your bank usually takes 5 to 10 business days to show them. We process approved refunds within 3 business days.</p>
+<p>Approved refunds go back to your original payment method, and your bank usually takes 5 to 10 business days to show them. We process approved refunds within 3 business days.</p>
 <h3>How do I reach you?</h3>
 <p>Email <a href="mailto:info@cigcompany.com">info@cigcompany.com</a> and include your order number. We reply within 1 to 2 business days.</p>
 </main>
@@ -186,7 +186,8 @@
 
       <div class="checkout-fields">
         <input type="email" id="checkout-email" placeholder="Email" autocomplete="email" inputmode="email" required />
-        <p class="checkout-note">Card and PayPal collect your shipping address on the next page.</p>
+        <p class="checkout-note" data-paypal-off>Card checkout collects your shipping address on the next page.</p>
+        <p class="checkout-note" data-paypal-only hidden>Card and PayPal collect your shipping address on the next page.</p>
         <p id="checkout-mask-shipping-note" class="checkout-note" hidden>Masks ship free in the US (about 5&ndash;14 business days). Abroad, mask orders pay one USPS rate per order, priced by package weight and shown at checkout.</p>
         <button type="button" id="checkout-intl-toggle" class="checkout-intl-toggle" data-crypto-off>Shipping outside the US?</button>
         <div id="checkout-intl" hidden>
@@ -228,7 +229,7 @@
       <p class="checkout-agree">By ordering you agree to our <a href="shipping-returns.html" target="_blank" rel="noopener">Shipping &amp; Returns policy</a>. Questions? Read the <a href="faq.html" target="_blank" rel="noopener">FAQ</a>.</p>
       <div class="payment-options">
         <button class="btn btn-outline pay-btn" data-method="stripe">Pay with Card</button>
-        <button class="btn btn-outline pay-btn" data-method="paypal">Pay with PayPal</button>
+        <button class="btn btn-outline pay-btn" data-method="paypal" data-paypal-only hidden>Pay with PayPal</button>
         <button class="btn btn-outline pay-btn pay-crypto" data-method="crypto" data-crypto-only hidden>Pay with Crypto (20% off)</button>
       </div>
       <p id="checkout-error" class="checkout-error"></p>

@@ -66,7 +66,7 @@ test("checkout refuses the umbrella: pricing, Stripe and PayPal", async () => {
     logger: quiet,
   });
   const paypal = createPayPalOrder({
-    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com" },
+    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", PAYPAL_ENABLED: "true" },
     paypalFactory: () => ({ createOrder: async () => { throw new Error("should not be called"); } }),
     stockStoreFactory: () => ({ getStock: async () => [] }),
     logger: quiet,

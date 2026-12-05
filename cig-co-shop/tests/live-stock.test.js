@@ -161,7 +161,7 @@ test("an oversold order (two buyers, last unit) floors at 0 and is logged for a 
 test("PayPal: order creation checks live stock; items carry the variant sku; capture decrements once", async () => {
   const store = seed();
   const handler = createPayPalOrder({
-    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com" },
+    environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", PAYPAL_ENABLED: "true" },
     paypalFactory: () => ({ createOrder: async () => ({ links: [{ rel: "approve", href: "https://paypal.test/a" }] }) }),
     stockStoreFactory: () => store,
     logger: quiet,
@@ -265,7 +265,7 @@ test("crypto checkout refuses the live-tracked masks (its webhook doesn't decrem
     body: JSON.stringify({ items: [{ productId: "0005", color: "Red", quantity: 1 }], customer: { email: "a@b.co", name: "A B", address: "1 St", city: "X", state: "GA", zip: "30301" }, shipCountry: "US" }),
   });
   assert.equal(res.statusCode, 400);
-  assert.match(JSON.parse(res.body).error, /card or PayPal/);
+  assert.match(JSON.parse(res.body).error, /paid by card/);
 });
 
 test("FW26 cards and product pages open on CIG's colors", () => {

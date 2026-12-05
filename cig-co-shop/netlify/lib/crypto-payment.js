@@ -5,7 +5,7 @@
 const catalog = require("../../products.js");
 
 const CRYPTO_DISABLED_MESSAGE =
-  "Crypto checkout isn't available right now. Please pay by card or PayPal.";
+  "Crypto checkout isn't available right now. Please pay by card.";
 
 // Read at call time so the switch (and tests) take effect without a reload.
 function cryptoSwitchOn() {

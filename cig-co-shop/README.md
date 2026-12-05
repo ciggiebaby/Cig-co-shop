@@ -228,6 +228,10 @@ Setup (after merge + CIG's OK):
 
 ## PayPal and crypto payment confirmation
 
+**PayPal checkout is off** (PayPal shut the store's account down on December 4, 2026). New orders are card-only through Stripe. The PayPal button, hero line, and checkout note stay in the HTML, hidden, until `PAYPAL_ENABLED=true`. `create-paypal-order` returns 503 until that flag is exactly `true`, even if `PAYPAL_CLIENT_ID` and `PAYPAL_SECRET` are still set. `paypal-capture` and `paypal-webhook` do not read the flag, so orders already approved still get recorded.
+
+To turn PayPal back on after a new account exists: in Netlify, set `PAYPAL_ENABLED` to `true`, put the new account's `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, and `PAYPAL_WEBHOOK_ID` in the same place (and `PAYPAL_API_BASE` only if you are testing on sandbox), then redeploy. The site asks `/.netlify/functions/paypal-status` and shows the PayPal button when that returns `{ "enabled": true }`. There is no Vercel project in this repo; the host env is Netlify. Unset already means off, so turning PayPal off does not require adding the variable. FAQ and the privacy policy describe card checkout; update those sentences again if PayPal returns.
+
 PayPal and Coinbase checkouts are priced on the server from `products.js`
 (the browser's prices are ignored), just like card checkout. Crypto always
 gets its 20% discount and never takes a promo code on top.

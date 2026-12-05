@@ -8,7 +8,7 @@ const { isPodProduct } = require("./printful.js");
 const { RequestValidationError } = require("./customer-utils.js");
 
 const POD_CARD_ONLY_MESSAGE = "Made-to-order items can only be paid by card for now.";
-const POD_NO_CRYPTO_MESSAGE = "Made-to-order items can be paid by card or PayPal.";
+const POD_NO_CRYPTO_MESSAGE = "Made-to-order items can be paid by card.";
 
 // Read at call time so the switch (and tests) take effect without a reload.
 function podCardOnlyEnabled() {

@@ -171,7 +171,7 @@ test("PayPal order: sale price only inside the window", async () => {
   for (const [now, value] of [[BEFORE, "25.00"], [DURING, "20.00"], [AFTER, "25.00"]]) {
     let sent;
     const handler = createPayPalOrder({
-      environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com" },
+      environment: { PAYPAL_CLIENT_ID: "x", PAYPAL_SECRET: "y", SITE_URL: "https://cigcompany.com", PAYPAL_ENABLED: "true" },
       paypalFactory: () => ({ createOrder: async (order) => { sent = order; return { links: [{ rel: "approve", href: "https://paypal.test/a" }] }; } }),
       stockStoreFactory: () => ({ getStock: async () => [{ product_id: "0005", color: "Red", size: "", quantity: 50 }] }),
       logger: quiet,

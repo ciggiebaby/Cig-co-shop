@@ -76,7 +76,7 @@ function createHandler({
       // Live-stock backstock isn't decremented by the Coinbase webhook, so keep
       // it to card/PayPal (crypto is off anyway; see CRYPTO_ENABLED).
       if (pricing.stockLines.length) {
-        throw new RequestValidationError("Masks can be paid by card or PayPal.");
+        throw new RequestValidationError("Masks can be paid by card.");
       }
       const shipping = resolveCheckoutShipping(pricing, country);
       const pccc = requireKoreaCustomsCode(customer.pccc, country);
