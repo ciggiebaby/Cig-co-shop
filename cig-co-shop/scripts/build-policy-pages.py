@@ -93,6 +93,9 @@ def page(slug, md_file, title_tag, description):
 </head>
 <body class="policy-body">
 
+<div class="site-announce" id="site-announce" role="status">Order by 12/13 for Christmas delivery on bags, totes and sleeves</div>
+<script src="/announcement.js"></script>
+
 <header class="site-header">
   <div class="header-inner">
     <a href="index.html" class="wordmark">CIG <span>&amp;</span> CO.</a>
