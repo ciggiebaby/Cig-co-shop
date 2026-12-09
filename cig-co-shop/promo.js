@@ -78,14 +78,17 @@ function getSavedPromo() {
 
 // ---------- Arcade prizes ----------
 // Display copy for the Arcade wheel. Supabase (arcade_prizes) is what actually
-// picks the prize — keep the ids here in sync with the active rows there.
-// First play: always "p10" (a unique one-time 10% code, good for 7 days).
-// Later plays: mostly free perks, with a rare one-time 15% code (~1 in 20).
+// picks the prize — the database is the source of truth for the odds (weight).
+// Keep these ids in sync with the active rows there.
+// First play stays guaranteed "p10" (a one-time 10% code for masks, good for 7 days).
+// After the first play: Try Again 70%, Early Access 15%, Giveaway Entry 10%,
+// 10% off masks 4%, 15% off masks 1%.
 const PRIZES = [
-  { id: "p10",      type: "discount", code: null, label: "10% Off",        detail: "A one-time 10% off code, good for 7 days." },
+  { id: "p10",      type: "discount", code: null, label: "10% Off",        detail: "A one-time 10% off code for masks, good for 7 days." },
   { id: "early",    type: "perk",     code: null, label: "Early Access",   detail: "You're on the early-access list for our next drop. Watch your inbox." },
-  { id: "p15",      type: "discount", code: null, label: "15% Off",        detail: "A one-time 15% off code, good for 7 days." },
+  { id: "p15",      type: "discount", code: null, label: "15% Off",        detail: "A one-time 15% off code for masks, good for 7 days." },
   { id: "giveaway", type: "perk",     code: null, label: "Giveaway Entry", detail: "You're entered in this month's giveaway for one free mask. The winner is emailed." },
+  { id: "again1",   type: "none",     code: null, label: "Try Again",      detail: "No luck this time — come back soon." },
 ];
 
 function prizeById(id) {
@@ -194,6 +197,7 @@ if (typeof module !== "undefined" && module.exports) {
     PROMO_ELIGIBLE_PRODUCT_IDS,
     PRIZES,
     activePromoCode,
+    prizeById,
     cartHasPromoEligibleItem,
     isArcadeCode,
     isPromoEligibleProduct,
