@@ -19,7 +19,9 @@ const {
 
 const root = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
-const OFFER = "Unlock the Arcade — first play wins 10% off masks";
+const HOME_OFFER = "Play. Win. Cop a mask. Email to play, masks only.";
+const PDP_OFFER = "Unlock the Arcade — first play wins 10% off masks";
+const CART_LINK = "Arcade — play, win, cop a mask";
 const PROMPT = "Get emailed if you win the monthly free-mask giveaway and when drops land.";
 const BAG_PAGES = ["index.html", "gallery.html", "arcade.html", "faq.html", "shipping-returns.html", "privacy.html"];
 
@@ -31,9 +33,10 @@ function between(html, start, end) {
   return html.slice(i, j);
 }
 
-test("site banners and links use the existing 10% masks offer and a src slug", () => {
+test("homepage strip and cart link name no percentage; product strips keep the 10% offer", () => {
   const home = read("index.html");
-  assert.match(home, new RegExp(`<a class="arcade-strip" href="/arcade\\?src=home">${OFFER}</a>`));
+  assert.match(home, new RegExp(`<a class="arcade-strip" href="/arcade\\?src=home">${HOME_OFFER.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</a>`));
+  assert.doesNotMatch(home, /first play wins 10% off masks/);
   assert.equal(home.split('class="arcade-strip"').length - 1, 1);
   const homeModal = home.slice(home.indexOf('id="checkout-modal"'));
   assert.doesNotMatch(homeModal, /arcade-strip|cart-arcade-link|src=home|src=bag|Unlock the Arcade/);
@@ -46,7 +49,7 @@ test("site banners and links use the existing 10% masks offer and a src slug", (
   assert.deepEqual(masks.map((p) => p.id).sort(), ["0005", "0008", "0013"]);
   for (const p of seo.pageProducts(PRODUCTS)) {
     const html = read(`products/${seo.productSlug(p)}/index.html`);
-    const strip = `<a class="arcade-strip" href="/arcade?src=pdp">${OFFER}</a>`;
+    const strip = `<a class="arcade-strip" href="/arcade?src=pdp">${PDP_OFFER}</a>`;
     if (p.liveStock) assert.ok(html.includes(strip), p.id);
     else assert.ok(!html.includes("arcade-strip"), p.id);
     assert.ok(html.includes('href="/arcade?src=footer">Arcade</a>'), p.id);
@@ -59,7 +62,8 @@ test("site banners and links use the existing 10% masks offer and a src slug", (
     const checkoutAt = drawer.indexOf('id="checkout-btn"');
     const linkAt = drawer.indexOf('class="cart-arcade-link" href="/arcade?src=bag"');
     assert.ok(checkoutAt > 0 && linkAt > checkoutAt, `${page} keeps Checkout above the Arcade link`);
-    assert.match(drawer, /Arcade — 10% off masks/);
+    assert.match(drawer, new RegExp(CART_LINK.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.doesNotMatch(drawer, /10% off masks/);
     const footer = between(html, '<footer class="site-footer">', "</footer>");
     assert.match(footer, /href="\/arcade\?src=footer">Arcade<\/a>/);
     const modal = html.slice(html.indexOf('id="checkout-modal"'));
@@ -73,7 +77,10 @@ test("site banners and links use the existing 10% masks offer and a src slug", (
   const css = read("styles.css");
   assert.match(css, /\.cart-arcade-link \{[^}]*font-size: 11px;/);
   assert.match(css, /\.arcade-strip \{[^}]*font-size: 13px;/);
-  assert.doesNotMatch(OFFER + PROMPT, /15%|20%|\$99/);
+  assert.doesNotMatch(HOME_OFFER + CART_LINK + PROMPT, /15%|20%|\$99|\d+\s*%/);
+  const intro = between(read("arcade.html"), 'class="page-intro', 'id="arcade-gate"');
+  assert.match(intro, /Play\. Win\. Cop a mask\. Email to play, masks only\./);
+  assert.doesNotMatch(intro, /10%|15%|giveaway|Early Access/i);
 });
 
 test("result screen asks once, never pre-checked, and posts consent on the same path", () => {

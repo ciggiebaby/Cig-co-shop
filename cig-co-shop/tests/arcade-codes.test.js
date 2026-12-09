@@ -5,12 +5,17 @@ const path = require("node:path");
 const test = require("node:test");
 require("./promo-fixture.js");
 
-const { PRIZES, isArcadeCode } = require("../promo.js");
+const { PRIZES, isArcadeCode, prizeById, prizeTermsNote } = require("../promo.js");
 const { PricingValidationError } = require("../netlify/lib/stripe-pricing.js");
 const { resolvePromo } = require("../netlify/lib/promo-codes.js");
 const { createHandler: createSessionHandler } = require("../netlify/functions/create-stripe-session.js");
 const { createHandler: createValidateHandler } = require("../netlify/functions/validate-promo.js");
-const { renderPrizeBanner } = require("../arcade.js");
+const {
+  renderPrizeBanner,
+  saveConfirmedPrize,
+  mysteryBoxClass,
+  wheelLandingRotation,
+} = require("../arcade.js");
 
 const CODE = "CIG10-HXRN5K63";
 
@@ -150,11 +155,78 @@ test("validate-promo explains invalid codes and is rate limited", async () => {
 });
 
 test("Arcade prizes: no 20% codes, perks count as wins, unique codes are shown", () => {
-  assert.deepEqual(PRIZES.map((prize) => prize.id), ["p10", "early", "p15", "giveaway"]);
+  assert.deepEqual(PRIZES.map((prize) => prize.id), ["p10", "early", "p15", "giveaway", "again1"]);
   assert.ok(PRIZES.every((prize) => prize.code === null));
   assert.ok(!PRIZES.some((prize) => /20%/.test(prize.label)));
+  assert.equal(prizeById("p10").detail, "A one-time 10% off code for masks, good for 7 days.");
+  assert.equal(prizeById("p15").detail, "A one-time 15% off code for masks, good for 7 days.");
   assert.match(renderPrizeBanner({ type: "perk", label: "Early Access", detail: "x" }), /prize-win/);
   assert.match(renderPrizeBanner({ type: "discount", code: CODE, label: "10% Off", detail: "x" }), new RegExp(CODE));
+
+  const promoSource = fs.readFileSync(path.join(__dirname, "../promo.js"), "utf8");
+  assert.match(promoSource, /database is the source of truth/i);
+  assert.match(promoSource, /Try Again 70%/);
+  assert.match(promoSource, /Early Access 15%/);
+  assert.match(promoSource, /Giveaway Entry 10%/);
+  assert.match(promoSource, /10% off masks 4%/);
+  assert.match(promoSource, /15% off masks 1%/);
+  assert.match(promoSource, /First play stays guaranteed/);
+  assert.doesNotMatch(promoSource, /1 in 20/);
+});
+
+// The pointer sits at the top. A clockwise rotation R brings the slice point
+// that started at (360 - (R mod 360)) under that pointer.
+function sliceIndexUnderPointer(rotation, count) {
+  const slice = 360 / count;
+  const normalized = ((rotation % 360) + 360) % 360;
+  const atPointer = (360 - normalized) % 360;
+  return Math.floor((atPointer + 1e-6) / slice) % count;
+}
+
+test("wheel lands on Try Again, and a none prize is not a win", () => {
+  const tryAgain = prizeById("again1");
+  assert.equal(tryAgain.type, "none");
+  assert.equal(tryAgain.label, "Try Again");
+  assert.equal(tryAgain.detail, "No luck this time — come back soon.");
+  assert.equal(tryAgain.code, null);
+  assert.equal(tryAgain.label.toUpperCase(), "TRY AGAIN");
+
+  global.PRIZES = PRIZES;
+  try {
+    for (const start of [0, 12, 359, 720 + 40]) {
+      const rotation = wheelLandingRotation("again1", start);
+      const landed = PRIZES[sliceIndexUnderPointer(rotation, PRIZES.length)];
+      assert.equal(landed.id, "again1", `start ${start} landed on ${landed.id}`);
+      assert.equal(landed.type, "none");
+    }
+    assert.equal(PRIZES[sliceIndexUnderPointer(wheelLandingRotation("p15", 90), PRIZES.length)].id, "p15");
+    assert.equal(PRIZES[sliceIndexUnderPointer(wheelLandingRotation("p10", 0), PRIZES.length)].id, "p10");
+  } finally {
+    delete global.PRIZES;
+  }
+
+  const banner = renderPrizeBanner(tryAgain);
+  assert.match(banner, /prize-none/);
+  assert.doesNotMatch(banner, /prize-win/);
+  assert.doesNotMatch(banner, /prize-code/);
+  assert.match(banner, /Try Again/);
+  assert.match(banner, /No luck this time/);
+  assert.equal(prizeTermsNote(tryAgain), "");
+  assert.equal(mysteryBoxClass(tryAgain), "mystery-box-empty");
+  assert.equal(mysteryBoxClass({ type: "discount", id: "p10" }), "mystery-box-win");
+  assert.equal(mysteryBoxClass({ type: "perk", id: "early" }), "mystery-box-win");
+
+  const saved = [];
+  global.savePromoWin = (code) => { saved.push(code); };
+  try {
+    saveConfirmedPrize(tryAgain);
+    saveConfirmedPrize({ ...tryAgain, code: CODE });
+    assert.deepEqual(saved, []);
+    saveConfirmedPrize({ type: "discount", code: CODE, label: "10% Off", detail: "x" });
+    assert.deepEqual(saved, [CODE]);
+  } finally {
+    delete global.savePromoWin;
+  }
 });
 
 test("migrations: additive schema first, activation after deploy", () => {

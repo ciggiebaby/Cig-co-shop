@@ -115,6 +115,11 @@ function saveConfirmedPrize(prize) {
   }
 }
 
+// Losing draws (prize type "none", e.g. Try Again) get the empty box, not a win.
+function mysteryBoxClass(prize) {
+  return prize.type !== "none" ? "mystery-box-win" : "mystery-box-empty";
+}
+
 // ---------- Shared seven-day play lock (server-confirmed cache only) ----------
 function getLastPlay() {
   try {
@@ -386,6 +391,17 @@ function setupGate() {
 }
 
 // ---------- Game 1: Spin wheel ----------
+// Rotation that parks `prizeId`'s slice midpoint under the pointer at the top.
+// `prizes` defaults to the wheel's PRIZES list (the same list the slices use).
+function wheelLandingRotation(prizeId, currentRotation, prizes) {
+  const list = prizes || PRIZES;
+  const sliceAngle = 360 / list.length;
+  const index = list.findIndex((p) => p.id === prizeId);
+  const midAngle = index * sliceAngle + sliceAngle / 2;
+  const extraSpins = 5 * 360;
+  return currentRotation + extraSpins + (360 - midAngle) - (currentRotation % 360);
+}
+
 // x/y come back as percentages of the wheel's own box rather than pixels, so the
 // label ring scales with --wheel-size. A hardcoded pixel radius silently detaches
 // the labels from the circle as soon as the wheel is any size but 240px.
@@ -451,10 +467,7 @@ function initWheel() {
       return;
     }
     const prize = claim.prize;
-    const index = PRIZES.findIndex((p) => p.id === prize.id);
-    const midAngle = index * sliceAngle + sliceAngle / 2;
-    const extraSpins = 5 * 360;
-    currentRotation += extraSpins + (360 - midAngle) - (currentRotation % 360);
+    currentRotation = wheelLandingRotation(prize.id, currentRotation);
     wheel.style.transform = `rotate(${currentRotation}deg)`;
 
     setTimeout(() => {
@@ -593,11 +606,7 @@ function initBoxes() {
           return;
         }
         const prize = claim.prize;
-        if (prize.type !== "none") {
-          box.classList.add("mystery-box-win");
-        } else {
-          box.classList.add("mystery-box-empty");
-        }
+        box.classList.add(mysteryBoxClass(prize));
         resultEl.innerHTML = renderPrizeBanner(prize);
         handleConfirmedClaim(claim, "boxes");
       } catch (error) {
@@ -625,6 +634,9 @@ if (typeof module !== "undefined" && module.exports) {
     shouldShowArcadeOptIn,
     arcadeOptInRequest,
     renderPrizeBanner,
+    saveConfirmedPrize,
+    mysteryBoxClass,
+    wheelLandingRotation,
     wheelLabelLayout,
   };
 }
