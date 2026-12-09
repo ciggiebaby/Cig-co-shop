@@ -1,6 +1,6 @@
 // Arcade traffic: homepage + mask-page banners, bag and footer links,
-// result-screen opt-in, and the subscribers backfill. Same 10% first-play
-// offer. No new discount.
+// result-screen opt-in, and the subscribers backfill. Neutral invite, no
+// percentage. No new discount.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -20,7 +20,8 @@ const {
 const root = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 const HOME_OFFER = "Play. Win. Cop a mask. Email to play, masks only.";
-const PDP_OFFER = "Unlock the Arcade — first play wins 10% off masks";
+const PDP_OFFER = HOME_OFFER;
+const ARCADE_DESC = "Play the CIG &amp; CO. Arcade — spin, scratch, and unbox. Play. Win. Cop a mask. Email to play, masks only.";
 const CART_LINK = "Arcade — play, win, cop a mask";
 const PROMPT = "Get emailed if you win the monthly free-mask giveaway and when drops land.";
 const BAG_PAGES = ["index.html", "gallery.html", "arcade.html", "faq.html", "shipping-returns.html", "privacy.html"];
@@ -33,7 +34,7 @@ function between(html, start, end) {
   return html.slice(i, j);
 }
 
-test("homepage strip and cart link name no percentage; product strips keep the 10% offer", () => {
+test("homepage, product strips, and cart link name no percentage", () => {
   const home = read("index.html");
   assert.match(home, new RegExp(`<a class="arcade-strip" href="/arcade\\?src=home">${HOME_OFFER.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</a>`));
   assert.doesNotMatch(home, /first play wins 10% off masks/);
@@ -78,9 +79,17 @@ test("homepage strip and cart link name no percentage; product strips keep the 1
   assert.match(css, /\.cart-arcade-link \{[^}]*font-size: 11px;/);
   assert.match(css, /\.arcade-strip \{[^}]*font-size: 13px;/);
   assert.doesNotMatch(HOME_OFFER + CART_LINK + PROMPT, /15%|20%|\$99|\d+\s*%/);
-  const intro = between(read("arcade.html"), 'class="page-intro', 'id="arcade-gate"');
+  const arcade = read("arcade.html");
+  const intro = between(arcade, 'class="page-intro', 'id="arcade-gate"');
   assert.match(intro, /Play\. Win\. Cop a mask\. Email to play, masks only\./);
   assert.doesNotMatch(intro, /10%|15%|giveaway|Early Access/i);
+  const escapedDesc = ARCADE_DESC.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  assert.match(arcade, new RegExp(`<meta name="description" content="${escapedDesc}" />`));
+  assert.match(arcade, new RegExp(`<meta property="og:description" content="${escapedDesc}" />`));
+  assert.match(arcade, new RegExp(`<meta name="twitter:description" content="${escapedDesc}" />`));
+  const gate = between(arcade, 'id="arcade-gate"', 'id="arcade-cooldown"');
+  assert.match(gate, /Play\. Win\. Cop a mask\. Masks only\./);
+  assert.doesNotMatch(arcade, /10%\s*off masks/i);
 });
 
 test("result screen asks once, never pre-checked, and posts consent on the same path", () => {

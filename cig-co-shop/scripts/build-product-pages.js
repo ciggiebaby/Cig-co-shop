@@ -94,9 +94,9 @@ function pageHtml(p, ctx) {
   const buyHref = "/" + links.productLinkSearch({ id: p.id, ...pick });
   const details = seo.detailLines(p);
   const more = all.filter((x) => x.id !== p.id && !x.soldOut).map((x) => `<a href="${seo.productPagePath(x)}">${esc(seo.seoName(x))}</a>`).join("\n      ");
-  // Masks only (liveStock). Same 10% first-play offer, no new discount.
+  // Masks only (liveStock). Same neutral Arcade line as the homepage strip.
   const arcadeStrip = p.liveStock
-    ? `\n<a class="arcade-strip" href="/arcade?src=pdp">Unlock the Arcade — first play wins 10% off masks</a>`
+    ? `\n<a class="arcade-strip" href="/arcade?src=pdp">Play. Win. Cop a mask. Email to play, masks only.</a>`
     : "";
   const jsonLd = seo.jsonLdText(seo.productJsonLd(p, { now }));
   const crumbs = seo.jsonLdText(seo.breadcrumbJsonLd(p));

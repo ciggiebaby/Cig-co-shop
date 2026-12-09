@@ -105,7 +105,8 @@ test("the arcade banner and prize email show the masks-only terms", () => {
   const resend = fs.readFileSync(path.join(__dirname, "..", "netlify", "lib", "resend.js"), "utf8");
   assert.match(resend, /prizeTermsNote\(prize\)/);
   const html = fs.readFileSync(path.join(__dirname, "..", "arcade.html"), "utf8");
-  assert.match(html, /10% off masks/);
+  assert.match(html, /masks only/i);
+  assert.doesNotMatch(html, /10%\s*off masks/i);
 });
 
 test("the drop-test bypass is untouched by this change", () => {
