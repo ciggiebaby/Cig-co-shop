@@ -1173,15 +1173,45 @@ async function addCheckoutFingerprint(
   }
 }
 
+// Stripe Checkout session ids only. PayPal and crypto returns have no session id,
+// and a made-up id must not be treated as a paid order.
+const STRIPE_CHECKOUT_SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{3,200}$/;
+
+function stripeCheckoutSessionId(value) {
+  return typeof value === "string" && STRIPE_CHECKOUT_SESSION_ID.test(value) ? value : null;
+}
+
 function handleCheckoutResult({
   location = typeof window !== "undefined" ? window.location : null,
   history = typeof window !== "undefined" ? window.history : null,
   statusElement = document.getElementById("checkout-status"),
 } = {}) {
-  if (!location || !history || !statusElement) return;
+  if (!location) return;
 
-  const url = new URL(location.href);
+  let url;
+  try {
+    url = new URL(location.href);
+  } catch {
+    return;
+  }
   const result = url.searchParams.get("checkout");
+
+  // Card checkout (including a session created before this page existed) sends
+  // the buyer to the confirmation page. The bag stays until that page hears
+  // from Stripe that the session is paid. Cancel never comes through here
+  // with a session id, so it cannot clear the bag.
+  if (result === "success") {
+    const sessionId = stripeCheckoutSessionId(url.searchParams.get("session_id"));
+    if (sessionId) {
+      const next = `${url.origin}/order-confirmed.html?session_id=${encodeURIComponent(sessionId)}`;
+      if (typeof location.replace === "function") location.replace(next);
+      else location.href = next;
+      return;
+    }
+  }
+
+  if (!history || !statusElement) return;
+
   const messages = {
     cancelled:
       "Checkout was cancelled. Your bag is still saved whenever you’re ready.",
@@ -1207,6 +1237,10 @@ function handleCheckoutResult({
     "",
     `${url.pathname}${url.search}${url.hash}`,
   );
+
+  // Stripe cancel_url lands here. Open the bag so the items they didn't buy
+  // are on screen, still in local storage.
+  if (result === "cancelled" && typeof openCart === "function") openCart();
 }
 
 // The three payment functions below call your deployed serverless functions
@@ -1494,6 +1528,7 @@ if (typeof module !== "undefined" && module.exports) {
     dropLocked,
     minPrice,
     handleCheckoutResult,
+    stripeCheckoutSessionId,
     notifyVariantLabel,
     openProductFromLink,
     productIdFromHash,

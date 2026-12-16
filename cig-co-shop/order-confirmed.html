@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Order confirmed — CIG &amp; CO.</title>
+<meta name="description" content="Your CIG &amp; CO. order is confirmed." />
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#000000" />
+</head>
+<body>
+
+<div class="site-announce" id="site-announce" role="status">Order by 12/13 for Christmas delivery on bags, totes and sleeves</div>
+<script src="/announcement.js"></script>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="wordmark">CIG <span>&amp;</span> CO.</a>
+    <nav class="main-nav">
+      <a href="index.html#shop">Shop</a>
+      <a href="index.html#about">About</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="arcade.html">Arcade</a>
+    </nav>
+    <button id="cart-toggle" class="cart-toggle" aria-label="Open cart">
+      BAG <span id="cart-count">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="page-intro order-confirmed" id="order-confirmed" aria-live="polite">
+    <p class="hero-kicker" id="order-kicker">Cig &amp; Co.</p>
+    <h1 class="order-title" id="order-title">Confirming your order</h1>
+    <p class="hero-tagline" id="order-lead">Hang on a second while we check the payment.</p>
+    <div id="order-summary" class="order-summary" hidden></div>
+    <p class="order-note" id="order-note" hidden></p>
+    <a class="btn btn-gold" id="order-continue" href="index.html" hidden>Back to the shop</a>
+  </section>
+</main>
+
+<div id="cart-drawer" class="cart-drawer" aria-hidden="true">
+  <div class="cart-drawer-header">
+    <h3>Your Bag</h3>
+    <button id="cart-close" aria-label="Close cart">&times;</button>
+  </div>
+  <div id="cart-items" class="cart-items"></div>
+  <div class="cart-footer">
+    <div id="cart-bundle-offer" class="cart-bundle-offer" hidden></div>
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <span id="cart-subtotal-amount">$0.00</span>
+    </div>
+    <div id="cart-shipping-row" class="cart-line" hidden>
+      <span>Shipping</span>
+      <span id="cart-shipping-amount">Free (US)</span>
+    </div>
+    <div id="cart-total-row" class="cart-line cart-total" hidden>
+      <span>Total</span>
+      <span id="cart-total-amount">$0.00</span>
+    </div>
+    <p id="cart-ship-note" class="cart-ship-note" hidden>US total. International shipping is shown at checkout.</p>
+    <button id="checkout-btn" class="btn btn-gold btn-full">Checkout</button>
+    <a class="cart-arcade-link" href="/arcade?src=bag">Arcade — play, win, cop a mask</a>
+  </div>
+</div>
+<div id="cart-backdrop" class="backdrop"></div>
+
+<script src="site-visits.js"></script>
+<script src="google-ads.js"></script>
+<script src="products.js"></script>
+<script src="shipping-rates.js"></script>
+<script src="cart.js"></script>
+<script src="order-confirmed.js"></script>
+</body>
+</html>

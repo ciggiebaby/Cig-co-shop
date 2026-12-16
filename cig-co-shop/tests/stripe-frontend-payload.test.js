@@ -44,6 +44,20 @@ function loadFrontend({
     },
   };
   const statusElement = { hidden: true, textContent: "" };
+  function fakeClassList() {
+    const classes = new Set();
+    return {
+      classes,
+      add(name) { classes.add(name); },
+      remove(name) { classes.delete(name); },
+      contains(name) { return classes.has(name); },
+    };
+  }
+  function fakeCartChrome() {
+    return { classList: fakeClassList(), addEventListener() {} };
+  }
+  const cartDrawer = fakeCartChrome();
+  const cartBackdrop = fakeCartChrome();
   const errorElement = { textContent: "" };
   const loadingElement = { hidden: true };
   const optinElement = { checked: false };
@@ -149,6 +163,8 @@ function loadFrontend({
     document: {
       getElementById(id) {
         if (id === "checkout-status") return statusElement;
+        if (id === "cart-drawer") return cartDrawer;
+        if (id === "cart-backdrop") return cartBackdrop;
         if (id === "checkout-error") return errorElement;
         if (id === "checkout-loading") return loadingElement;
         if (id === "checkout-optin") return optinElement;
@@ -200,6 +216,7 @@ function loadFrontend({
     paymentButtons,
     productModalElement,
     promoMessageElement,
+    cartDrawer,
     statusElement,
     storage,
     storageWrites: () => storageWrites,
@@ -742,6 +759,7 @@ test("shows cancelled wording, preserves the cart, and cleans only checkout", ()
     "Checkout was cancelled. Your bag is still saved whenever you’re ready.",
   );
   assert.equal(frontend.statusElement.hidden, false);
+  assert.equal(frontend.cartDrawer.classList.contains("open"), true);
   assert.deepEqual(frontend.historyCalls, [
     {
       state: { existing: true },
@@ -756,7 +774,7 @@ test("shows cancelled wording, preserves the cart, and cleans only checkout", ()
   );
 });
 
-test("shows pending wording, keeps the cart, and removes the returned session ID", () => {
+test("a Stripe success return goes to the confirmation page and does not clear the bag yet", () => {
   const cart = [
     {
       productId: "0011",
@@ -775,16 +793,61 @@ test("shows pending wording, keeps the cart, and removes the returned session ID
   });
 
   assert.equal(
-    frontend.statusElement.textContent,
-    "You returned from checkout. Payment confirmation is still pending, so your bag has been kept for now.",
+    frontend.window.location.href,
+    "https://shop.test/order-confirmed.html?session_id=cs_test_123",
   );
-  assert.equal(frontend.statusElement.hidden, false);
-  assert.equal(frontend.historyCalls[0].url, "/?campaign=archive#top");
+  assert.equal(frontend.statusElement.hidden, true);
+  assert.equal(frontend.statusElement.textContent, "");
+  assert.deepEqual(frontend.historyCalls, []);
+  assert.equal(frontend.cartDrawer.classList.contains("open"), false);
   assert.equal(frontend.storageWrites(), 0);
   assert.deepEqual(
     JSON.parse(frontend.storage.get("cig_co_cart_v1")),
     cart,
   );
+
+  const replaced = [];
+  const status = { hidden: true, textContent: "" };
+  frontend.helpers.handleCheckoutResult({
+    location: {
+      href: "https://shop.test/?checkout=success&session_id=cs_live_abc123",
+      replace(next) { replaced.push(next); },
+    },
+    history: { state: null, replaceState() { throw new Error("should not strip the session"); } },
+    statusElement: status,
+  });
+  assert.deepEqual(replaced, ["https://shop.test/order-confirmed.html?session_id=cs_live_abc123"]);
+  assert.equal(status.hidden, true);
+  assert.equal(frontend.storageWrites(), 0);
+});
+
+test("success without a Stripe session id stays pending and keeps the bag", () => {
+  const cart = [
+    {
+      productId: "0011",
+      name: "Paisley Bikini (Set)",
+      price: 45,
+      color: "Red",
+      size: "L",
+      style: "Set",
+      qty: 1,
+    },
+  ];
+  const frontend = loadFrontend({
+    href: "https://shop.test/?checkout=success&session_id=not-a-session#top",
+    storedCart: cart,
+  });
+
+  assert.equal(
+    frontend.statusElement.textContent,
+    "You returned from checkout. Payment confirmation is still pending, so your bag has been kept for now.",
+  );
+  assert.equal(frontend.statusElement.hidden, false);
+  assert.equal(frontend.historyCalls[0].url, "/#top");
+  assert.equal(frontend.window.location.href, "https://shop.test/?checkout=success&session_id=not-a-session#top");
+  assert.equal(frontend.cartDrawer.classList.contains("open"), false);
+  assert.equal(frontend.storageWrites(), 0);
+  assert.deepEqual(JSON.parse(frontend.storage.get("cig_co_cart_v1")), cart);
 });
 
 test("unknown or missing checkout values leave the banner and URL untouched", () => {

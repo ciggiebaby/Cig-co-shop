@@ -23,6 +23,7 @@ const SHOP_PAGES = [
   "faq.html",
   "shipping-returns.html",
   "privacy.html",
+  "order-confirmed.html",
 ];
 const MARKUP = `<div class="site-announce" id="site-announce" role="status">${ANNOUNCEMENT_TEXT}</div>\n<script src="/announcement.js"></script>`;
 

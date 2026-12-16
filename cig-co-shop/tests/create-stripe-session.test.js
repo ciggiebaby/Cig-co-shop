@@ -137,7 +137,7 @@ test("creates expected Stripe line items from valid identifiers", async () => {
     shipping_address_collection: {
       allowed_countries: ["US"],
     },
-    success_url: "https://shop.test/?checkout=success&session_id={CHECKOUT_SESSION_ID}",
+    success_url: "https://shop.test/order-confirmed.html?session_id={CHECKOUT_SESSION_ID}",
     cancel_url: "https://shop.test/?checkout=cancelled",
   });
 });
