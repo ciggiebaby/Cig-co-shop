@@ -3,21 +3,17 @@
 // Add to bag fires on the existing add_to_bag event (cart.js). Purchase fires
 // only from purchase() after a caller already knows the payment is paid.
 //
-// /?checkout=success is not that moment. app.js handleCheckoutResult treats
-// it as "Payment confirmation is still pending" for Stripe, PayPal, and
-// crypto, strips session_id, and keeps the bag. The paid check lives on the
-// server (stripe-webhook.js payment_status === "paid"; paypal-capture.js /
-// paypal-webhook.js after a COMPLETED capture). The browser never sees that
-// result, and there is no confirmed-order page. Do not call purchase() from
-// the pending return.
-//
-// When a confirmed-order view exists, call:
+// A paid card return is /order-confirmed.html?session_id=cs_...
+// order-confirmed.js asks checkout-confirmation.js, and only when Stripe says
+// the session is paid does it call:
 //   CIGGoogleAds.purchase({ confirmed: true, value: 44, transactionId: "pi_..." })
-// value is dollars, currency is always USD, and the same transactionId fires
-// once per tab. Stripe: payment_intent id and amount_total / 100. PayPal:
-// the capture id already stored as paymentId (paypal:<capture id>) and the
-// captured amount in dollars. Do Not Track / Global Privacy Control: the tag
-// is not loaded and neither conversion is sent.
+// value is dollars (amount_total / 100), currency is always USD, and the same
+// transactionId fires once per tab.
+//
+// /?checkout=success without a Stripe session id is still not that moment.
+// PayPal and crypto land there. app.js keeps the bag and does not call
+// purchase(). Do Not Track / Global Privacy Control: the tag is not loaded
+// and neither conversion is sent.
 (function (root) {
   var AW_ID = "AW-18545350125";
   var ADD_TO_CART_SEND_TO = "AW-18545350125/a3w3CNuOir8dEO2rjotF";

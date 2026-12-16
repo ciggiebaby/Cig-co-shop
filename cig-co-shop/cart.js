@@ -494,3 +494,15 @@ function closeCart() {
   if (drawer) drawer.classList.remove("open");
   if (backdrop) backdrop.classList.remove("open");
 }
+
+// Another tab (the confirmation page, after Stripe says the session is paid)
+// writes the same bag key. This tab does not see its own writes, so the
+// listener only matters for a shop tab left open beside checkout.
+function onCartStorage(event) {
+  if (!event || event.key !== CART_KEY) return;
+  renderCart();
+}
+
+if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+  window.addEventListener("storage", onCartStorage);
+}

@@ -205,7 +205,10 @@ function createHandler({
           ...adClicks,
         },
         shipping_address_collection: { allowed_countries: [shipping.country] },
-        success_url: `${resolvedSiteUrl}/?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+        // Paid buyers land on the on-site confirmation. That page asks Stripe
+        // whether this session is paid before it empties the bag. Backing out
+        // of Checkout returns to the shop and leaves the bag alone.
+        success_url: `${resolvedSiteUrl}/order-confirmed.html?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${resolvedSiteUrl}/?checkout=cancelled`,
       };
       // Abandoned-checkout recovery (off unless CIG turns it on; see checkoutRecoveryOptions).
